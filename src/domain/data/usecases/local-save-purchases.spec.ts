@@ -11,24 +11,33 @@ describe("LocalSavePurchases", () => {
     await sut.save();
     expect(cacheStore.deleteCallsCount).toBe(1);
   });
+
+  it("should call delete with correct key", async () => {
+    const cacheStore = new CacheStoreSpy();
+    const sut = new LocalSavePurchases(cacheStore);
+    await sut.save();
+    expect(cacheStore.key).toBe('purchases');
+  });
 });
 
 class LocalSavePurchases {
   constructor(private readonly cacheStore: CacheStore) { }
 
   async save(): Promise<void> {
-    this.cacheStore.delete();
+    this.cacheStore.delete("purchases");
   }
 }
 
 interface CacheStore {
-  delete: () => void;
+  delete: (key: string) => void;
 }
 
 class CacheStoreSpy implements CacheStore {
   deleteCallsCount = 0;
-  
-  public delete(): void {
+  key: string = "";
+
+  public delete(key: string): void {
     this.deleteCallsCount++;
+    this.key = key;
   }
 }
