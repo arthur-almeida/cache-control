@@ -1,3 +1,6 @@
+import { LocalSavePurchases } from "./local-save-purchases.ts";
+import type { CacheStore } from "../../protocols/cache/index.ts";
+
 describe("LocalSavePurchases", () => {
   it("should not delete cache on sut.init", () => {
     const cacheStore = new CacheStoreSpy();
@@ -20,18 +23,6 @@ describe("LocalSavePurchases", () => {
   });
 });
 
-class LocalSavePurchases {
-  constructor(private readonly cacheStore: CacheStore) { }
-
-  async save(): Promise<void> {
-    this.cacheStore.delete("purchases");
-  }
-}
-
-interface CacheStore {
-  delete: (key: string) => void;
-}
-
 class CacheStoreSpy implements CacheStore {
   deleteCallsCount = 0;
   key: string = "";
@@ -41,3 +32,4 @@ class CacheStoreSpy implements CacheStore {
     this.key = key;
   }
 }
+
