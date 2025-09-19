@@ -19,27 +19,42 @@ describe("LocalSavePurchases", () => {
     const cacheStore = new CacheStoreSpy();
     const sut = new LocalSavePurchases(cacheStore);
     await sut.save();
-    expect(cacheStore.key).toBe('purchases');
+    expect(cacheStore.deleteKey).toBe('purchases');
   });
 
   it("should not insert new cache if delete fails", async () => {
     const cacheStore = new CacheStoreSpy();
     const sut = new LocalSavePurchases(cacheStore);
     vitest.spyOn(cacheStore, "delete").mockImplementationOnce(() => { throw new Error() });
-    
+
     await expect(sut.save()).rejects.toThrow();
     expect(cacheStore.insertCallsCount).toBe(0);
+  });
+
+  it("should insert new cache if delete succeeds", async () => {
+    const cacheStore = new CacheStoreSpy();
+    const sut = new LocalSavePurchases(cacheStore);
+    await sut.save();
+    expect(cacheStore.deleteCallsCount).toBe(1);
+    expect(cacheStore.insertCallsCount).toBe(1);
+    expect(cacheStore.insertKey).toBe('purchases');
   });
 });
 
 class CacheStoreSpy implements CacheStore {
   deleteCallsCount = 0;
   insertCallsCount = 0;
-  key: string = "";
+  deleteKey: string = "";
+  insertKey: string = "";
 
   public delete(key: string): void {
     this.deleteCallsCount++;
-    this.key = key;
+    this.deleteKey = key;
+  }
+
+  public insert(key: string): void {
+    this.insertCallsCount++;
+    this.insertKey = key;
   }
 }
 
