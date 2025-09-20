@@ -22,7 +22,7 @@ describe("LocalSavePurchases", () => {
 
   it("should not insert new cache if delete fails", async () => {
     const { cacheStore, sut } = makeSut();
-    vitest.spyOn(cacheStore, "delete").mockImplementationOnce(() => { throw new Error() });
+    cacheStore.simulateDeleteError();
     await expect(sut.save(mockPurchases())).rejects.toThrow();
     expect(cacheStore.insertCallsCount).toBe(0);
   });
@@ -54,6 +54,10 @@ class CacheStoreSpy implements CacheStore {
     this.insertCallsCount++;
     this.insertKey = key;
     this.insertValues = data;
+  }
+
+  public simulateDeleteError(): void {
+    vitest.spyOn(CacheStoreSpy.prototype, "delete").mockImplementationOnce(() => { throw new Error() });
   }
 }
 
