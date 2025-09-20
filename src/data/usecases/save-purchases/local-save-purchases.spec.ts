@@ -36,6 +36,13 @@ describe("LocalSavePurchases", () => {
     expect(cacheStore.insertKey).toBe('purchases');
     expect(cacheStore.insertValues).toEqual(purchases);
   });
+
+  it("should throw if insert throws", async () => {
+    const { cacheStore, sut } = makeSut();
+    cacheStore.simulateInsertError();
+    await expect(sut.save(mockPurchases())).rejects.toThrow();
+    expect(cacheStore.insertCallsCount).toBe(0);
+  });
 });
 
 class CacheStoreSpy implements CacheStore {
@@ -58,6 +65,10 @@ class CacheStoreSpy implements CacheStore {
 
   public simulateDeleteError(): void {
     vitest.spyOn(CacheStoreSpy.prototype, "delete").mockImplementationOnce(() => { throw new Error() });
+  }
+
+  public simulateInsertError(): void {
+    vitest.spyOn(CacheStoreSpy.prototype, "insert").mockImplementationOnce(() => { throw new Error() });
   }
 }
 
