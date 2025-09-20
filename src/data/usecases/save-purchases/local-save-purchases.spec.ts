@@ -1,5 +1,6 @@
 import { LocalSavePurchases } from "./local-save-purchases.ts";
 import type { CacheStore } from "../../protocols/cache/index.ts";
+import type { SavePurchases } from "../../../domain/usecases/save-purchase.ts";
 
 describe("LocalSavePurchases", () => {
   it("should not delete cache on sut.init", () => {
@@ -9,29 +10,31 @@ describe("LocalSavePurchases", () => {
 
   it("should delete old cache on sut.save", async () => {
     const { cacheStore, sut } = makeSut();
-    await sut.save();
+    await sut.save(mockPurchases());
     expect(cacheStore.deleteCallsCount).toBe(1);
   });
 
   it("should call delete with correct key", async () => {
     const { cacheStore, sut } = makeSut();
-    await sut.save();
+    await sut.save(mockPurchases());
     expect(cacheStore.deleteKey).toBe('purchases');
   });
 
   it("should not insert new cache if delete fails", async () => {
     const { cacheStore, sut } = makeSut();
     vitest.spyOn(cacheStore, "delete").mockImplementationOnce(() => { throw new Error() });
-    await expect(sut.save()).rejects.toThrow();
+    await expect(sut.save(mockPurchases())).rejects.toThrow();
     expect(cacheStore.insertCallsCount).toBe(0);
   });
 
   it("should insert new cache if delete succeeds", async () => {
     const { cacheStore, sut } = makeSut();
-    await sut.save();
+    const purchases = mockPurchases();
+    await sut.save(purchases);
     expect(cacheStore.deleteCallsCount).toBe(1);
     expect(cacheStore.insertCallsCount).toBe(1);
     expect(cacheStore.insertKey).toBe('purchases');
+    expect(cacheStore.insertValues).toEqual(purchases);
   });
 });
 
@@ -40,15 +43,17 @@ class CacheStoreSpy implements CacheStore {
   insertCallsCount = 0;
   deleteKey: string = "";
   insertKey: string = "";
+  insertValues: SavePurchases.Params[] = [];
 
   public delete(key: string): void {
     this.deleteCallsCount++;
     this.deleteKey = key;
   }
 
-  public insert(key: string): void {
+  public insert(key: string, data: any): void {
     this.insertCallsCount++;
     this.insertKey = key;
+    this.insertValues = data;
   }
 }
 
@@ -61,3 +66,9 @@ function makeSut() {
   }
 }
 
+function mockPurchases(): SavePurchases.Params[] {
+  return [
+    { id: '1', date: new Date(), value: 1 },
+    { id: '2', date: new Date(), value: 2 },
+  ]
+}

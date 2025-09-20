@@ -2,7 +2,7 @@ export interface SavePurchases {
   save: (purchases: SavePurchases.Params[]) => Promise<void>;
 }
 
-namespace SavePurschaces {
+export namespace SavePurchases {
   export type Params = {
     id: string;
     date: Date;
