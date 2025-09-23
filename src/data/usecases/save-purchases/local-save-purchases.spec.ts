@@ -1,6 +1,7 @@
 import { LocalSavePurchases } from "./local-save-purchases.ts";
 import type { CacheStore } from "../../protocols/cache/index.ts";
 import type { SavePurchases } from "../../../domain/usecases/index.ts";
+import { mockPurchases } from "../../helpers/mocks/index.ts";
 
 describe("LocalSavePurchases", () => {
   it("should not delete cache on sut.init", () => {
@@ -81,9 +82,3 @@ function makeSut() {
   }
 }
 
-function mockPurchases(): SavePurchases.Params[] {
-  return [
-    { id: '1', date: new Date(), value: 1 },
-    { id: '2', date: new Date(), value: 2 },
-  ]
-}
