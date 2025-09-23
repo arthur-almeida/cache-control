@@ -3,15 +3,18 @@ import { mockPurchases } from "../../helpers/mocks/index.ts";
 import { CacheStoreSpy } from "../../helpers/spies/index.ts";
 
 describe("LocalSavePurchases", () => {
-  it("should not delete cache on sut.init", () => {
+  it("should not delete or insert cache on sut.init", () => {
     const { cacheStore } = makeSut();
-    expect(cacheStore.deleteCallsCount).toBe(0);
+    expect(cacheStore.messages).toEqual([]);
   });
 
   it("should delete old cache on sut.save", async () => {
     const { cacheStore, sut } = makeSut();
     await sut.save(mockPurchases());
-    expect(cacheStore.deleteCallsCount).toBe(1);
+    expect(cacheStore.messages).toEqual([
+      CacheStoreSpy.Messages.DELETE,
+      CacheStoreSpy.Messages.INSERT
+    ]);
   });
 
   it("should call delete with correct key", async () => {
@@ -24,15 +27,17 @@ describe("LocalSavePurchases", () => {
     const { cacheStore, sut } = makeSut();
     cacheStore.simulateDeleteError();
     await expect(sut.save(mockPurchases())).rejects.toThrow();
-    expect(cacheStore.insertCallsCount).toBe(0);
+    expect(cacheStore.messages).toEqual([CacheStoreSpy.Messages.DELETE]);
   });
 
   it("should insert new cache if delete succeeds", async () => {
     const { cacheStore, sut } = makeSut();
     const purchases = mockPurchases();
     await sut.save(purchases);
-    expect(cacheStore.deleteCallsCount).toBe(1);
-    expect(cacheStore.insertCallsCount).toBe(1);
+    expect(cacheStore.messages).toEqual([
+      CacheStoreSpy.Messages.DELETE,
+      CacheStoreSpy.Messages.INSERT
+    ]);
     expect(cacheStore.insertKey).toBe('purchases');
     expect(cacheStore.insertValues).toEqual(purchases);
   });
@@ -41,7 +46,10 @@ describe("LocalSavePurchases", () => {
     const { cacheStore, sut } = makeSut();
     cacheStore.simulateInsertError();
     await expect(sut.save(mockPurchases())).rejects.toThrow();
-    expect(cacheStore.insertCallsCount).toBe(0);
+    expect(cacheStore.messages).toEqual([
+      CacheStoreSpy.Messages.DELETE,
+      CacheStoreSpy.Messages.INSERT
+    ]);
   });
 });
 

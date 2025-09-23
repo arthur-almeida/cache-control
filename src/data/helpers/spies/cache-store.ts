@@ -2,29 +2,40 @@ import type { SavePurchases } from "../../../domain/usecases/index.ts";
 import type { CacheStore } from "../../protocols/cache/index.ts";
 
 export class CacheStoreSpy implements CacheStore {
-  deleteCallsCount = 0;
-  insertCallsCount = 0;
+  messages: CacheStoreSpy.Messages[] = [];
   deleteKey: string = "";
   insertKey: string = "";
   insertValues: SavePurchases.Params[] = [];
 
   public delete(key: string): void {
-    this.deleteCallsCount++;
+    this.messages.push(CacheStoreSpy.Messages.DELETE);
     this.deleteKey = key;
   }
 
   public insert(key: string, data: any): void {
-    this.insertCallsCount++;
+    this.messages.push(CacheStoreSpy.Messages.INSERT);
     this.insertKey = key;
     this.insertValues = data;
   }
 
   public simulateDeleteError(): void {
-    vitest.spyOn(CacheStoreSpy.prototype, "delete").mockImplementationOnce(() => { throw new Error() });
+    vitest.spyOn(CacheStoreSpy.prototype, "delete").mockImplementationOnce(() => {
+      this.messages.push(CacheStoreSpy.Messages.DELETE);
+      throw new Error();
+    });
   }
 
   public simulateInsertError(): void {
-    vitest.spyOn(CacheStoreSpy.prototype, "insert").mockImplementationOnce(() => { throw new Error() });
+    vitest.spyOn(CacheStoreSpy.prototype, "insert").mockImplementationOnce(() => {
+      this.messages.push(CacheStoreSpy.Messages.INSERT);
+      throw new Error();
+    });
   }
 }
 
+export namespace CacheStoreSpy {
+  export enum Messages {
+    DELETE,
+    INSERT
+  }
+}
