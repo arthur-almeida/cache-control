@@ -15,11 +15,6 @@ describe("LocalSavePurchases", () => {
       CacheStoreSpy.Messages.DELETE,
       CacheStoreSpy.Messages.INSERT
     ]);
-  });
-
-  it("should call delete with correct key", async () => {
-    const { cacheStore, sut } = makeSut();
-    await sut.save(mockPurchases());
     expect(cacheStore.deleteKey).toBe('purchases');
   });
 
