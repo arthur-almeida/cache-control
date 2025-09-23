@@ -16,7 +16,8 @@ describe("LocalSavePurchases", () => {
   });
 
   it("should insert new cache if delete succeeds", async () => {
-    const { cacheStore, sut } = makeSut();
+    const timestamp = new Date();
+    const { cacheStore, sut } = makeSut(timestamp);
     const purchases = mockPurchases();
     await sut.save(purchases);
     expect(cacheStore.messages).toEqual([
@@ -25,7 +26,10 @@ describe("LocalSavePurchases", () => {
     ]);
     expect(cacheStore.deleteKey).toBe('purchases');
     expect(cacheStore.insertKey).toBe('purchases');
-    expect(cacheStore.insertValues).toEqual(purchases);
+    expect(cacheStore.insertValues).toStrictEqual({
+      timestamp,
+      value: purchases
+    });
   });
 
   it("should throw if insert throws", async () => {
@@ -39,9 +43,9 @@ describe("LocalSavePurchases", () => {
   });
 });
 
-function makeSut() {
+function makeSut(timestamp = new Date()) {
   const cacheStore = new CacheStoreSpy();
-  const sut = new LocalSavePurchases(cacheStore);
+  const sut = new LocalSavePurchases(cacheStore, timestamp);
   return {
     sut,
     cacheStore,

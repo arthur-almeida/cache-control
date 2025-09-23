@@ -2,10 +2,16 @@ import type { SavePurchases } from "../../../domain/usecases/index.ts";
 import type { CacheStore } from "../../protocols/cache/cache-store.ts";
 
 export class LocalSavePurchases implements SavePurchases {
-  constructor(private readonly cacheStore: CacheStore) { }
+  constructor(
+    private readonly cacheStore: CacheStore,
+    private readonly timestamp: Date
+  ) { }
 
   async save(purchases: SavePurchases.Params[]): Promise<void> {
     this.cacheStore.delete("purchases");
-    this.cacheStore.insert("purchases", purchases);
+    this.cacheStore.insert("purchases", {
+      timestamp: this.timestamp,
+      value: purchases
+    });
   }
 }
