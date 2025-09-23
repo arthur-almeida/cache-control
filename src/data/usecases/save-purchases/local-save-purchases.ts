@@ -1,4 +1,4 @@
-import type { SavePurchases } from "../../../domain/usecases/save-purchase.ts";
+import type { SavePurchases } from "../../../domain/usecases/index.ts";
 import type { CacheStore } from "../../protocols/cache/cache-store.ts";
 
 export class LocalSavePurchases implements SavePurchases {

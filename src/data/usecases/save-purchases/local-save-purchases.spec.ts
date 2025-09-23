@@ -1,6 +1,6 @@
 import { LocalSavePurchases } from "./local-save-purchases.ts";
 import type { CacheStore } from "../../protocols/cache/index.ts";
-import type { SavePurchases } from "../../../domain/usecases/save-purchase.ts";
+import type { SavePurchases } from "../../../domain/usecases/index.ts";
 
 describe("LocalSavePurchases", () => {
   it("should not delete cache on sut.init", () => {
