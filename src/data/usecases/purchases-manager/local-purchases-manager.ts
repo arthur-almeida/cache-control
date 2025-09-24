@@ -1,7 +1,7 @@
 import type { SavePurchases } from "../../../domain/usecases/index.ts";
 import type { CacheStore } from "../../protocols/cache/cache-store.ts";
 
-export class LocalSavePurchases implements SavePurchases {
+export class LocalPurchasesManager implements SavePurchases {
   constructor(
     private readonly cacheStore: CacheStore,
     private readonly timestamp: Date
