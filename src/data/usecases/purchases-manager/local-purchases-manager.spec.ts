@@ -43,6 +43,20 @@ describe("LocalPurchasesManager", () => {
       ]);
     });
   });
+
+  describe(".loadAll()", () => {
+    it("should not delete or insert cache on sut.init", () => {
+      const { cacheStore } = makeSut();
+      expect(cacheStore.messages).toEqual([]);
+    });
+
+    it("should call `loadAll` with correct key", async () => {
+      const { cacheStore, sut } = makeSut();
+      await sut.loadAll();
+      expect(cacheStore.messages).toEqual([CacheStoreSpy.Messages.FETCH]);
+      expect(cacheStore.fetchKey).toBe('purchases');
+    });
+  });
 });
 
 function makeSut(timestamp = new Date()) {

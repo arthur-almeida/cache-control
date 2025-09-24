@@ -4,12 +4,18 @@ import type { CacheStore } from "../../protocols/cache/index.ts";
 export class CacheStoreSpy implements CacheStore {
   messages: CacheStoreSpy.Messages[] = [];
   deleteKey: string = "";
+  fetchKey: string = "";
   insertKey: string = "";
   insertValues: SavePurchases.Params[] = [];
 
   public delete(key: string): void {
     this.messages.push(CacheStoreSpy.Messages.DELETE);
     this.deleteKey = key;
+  }
+
+  public fetch(key: string): void {
+    this.messages.push(CacheStoreSpy.Messages.FETCH);
+    this.fetchKey = key;
   }
 
   public insert(key: string, data: any): void {
@@ -41,6 +47,7 @@ export class CacheStoreSpy implements CacheStore {
 export namespace CacheStoreSpy {
   export enum Messages {
     DELETE,
+    FETCH,
     INSERT
   }
 }
