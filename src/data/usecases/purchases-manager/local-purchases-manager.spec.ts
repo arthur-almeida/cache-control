@@ -1,3 +1,4 @@
+import { time } from "console";
 import { mockPurchases } from "../../helpers/mocks/index.ts";
 import { CacheStoreSpy } from "../../helpers/spies/index.ts";
 import { LocalPurchasesManager } from "./local-purchases-manager.ts";
@@ -60,7 +61,10 @@ describe("LocalPurchasesManager", () => {
     });
 
     it("should return a list of purchases if cache is less than 3 days old", async () => {
-      const timestamp = new Date();
+      const currentDate = new Date();
+      const timestamp = new Date(currentDate);
+      timestamp.setDate(timestamp.getDate() - 3);
+      timestamp.setSeconds(timestamp.getSeconds() + 1);
       const { cacheStore, sut } = makeSut(timestamp);
       cacheStore.fetchResult = {
         timestamp,
