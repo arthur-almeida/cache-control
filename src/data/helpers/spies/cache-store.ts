@@ -7,15 +7,17 @@ export class CacheStoreSpy implements CacheStore {
   fetchKey: string = "";
   insertKey: string = "";
   insertValues: SavePurchases.Params[] = [];
+  fetchResult: any;
 
   public delete(key: string): void {
     this.messages.push(CacheStoreSpy.Messages.DELETE);
     this.deleteKey = key;
   }
 
-  public fetch(key: string): void {
+  public fetch(key: string): any {
     this.messages.push(CacheStoreSpy.Messages.FETCH);
     this.fetchKey = key;
+    return this.fetchResult;
   }
 
   public insert(key: string, data: any): void {

@@ -18,8 +18,8 @@ export class LocalPurchasesManager implements SavePurchases, LoadPurchases {
 
   async loadAll(): Promise<LoadPurchases.Result[]> {
     try {
-      this.cacheStore.fetch(this.KEY);
-      return [];
+      const cache = this.cacheStore.fetch(this.KEY);
+      return cache.value;
     } catch (error) {
       this.cacheStore.delete(this.KEY);
       return [];
