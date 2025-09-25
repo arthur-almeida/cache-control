@@ -56,6 +56,15 @@ describe("LocalPurchasesManager", () => {
       expect(cacheStore.messages).toEqual([CacheStoreSpy.Messages.FETCH]);
       expect(cacheStore.fetchKey).toBe('purchases');
     });
+
+    it("should return empty list if load fails", async () => {
+      const { cacheStore, sut } = makeSut();
+      cacheStore.simulateFetchError();
+      const purchases = await sut.loadAll();
+      expect(cacheStore.messages).toEqual([CacheStoreSpy.Messages.FETCH, CacheStoreSpy.Messages.DELETE]);
+      expect(cacheStore.deleteKey).toBe('purchases');
+      expect(purchases).toEqual([]);
+    });
   });
 });
 

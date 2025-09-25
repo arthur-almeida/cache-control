@@ -1,7 +1,7 @@
-import type { SavePurchases } from "../../../domain/usecases/index.ts";
+import type { LoadPurchases, SavePurchases } from "../../../domain/usecases/index.ts";
 import type { CacheStore } from "../../protocols/cache/cache-store.ts";
 
-export class LocalPurchasesManager implements SavePurchases {
+export class LocalPurchasesManager implements SavePurchases, LoadPurchases {
   private readonly KEY = "purchases";
 
   constructor(
@@ -16,7 +16,13 @@ export class LocalPurchasesManager implements SavePurchases {
     });
   }
 
-  async loadAll(): Promise<void> {
-    this.cacheStore.fetch(this.KEY);
+  async loadAll(): Promise<LoadPurchases.Result[]> {
+    try {
+      this.cacheStore.fetch(this.KEY);
+      return [];
+    } catch (error) {
+      this.cacheStore.delete(this.KEY);
+      return [];
+    }
   }
 }

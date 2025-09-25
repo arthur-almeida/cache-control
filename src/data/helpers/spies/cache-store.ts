@@ -36,6 +36,13 @@ export class CacheStoreSpy implements CacheStore {
     });
   }
 
+  public simulateFetchError(): void {
+    vitest.spyOn(CacheStoreSpy.prototype, "fetch").mockImplementationOnce(() => {
+      this.messages.push(CacheStoreSpy.Messages.FETCH);
+      throw new Error();
+    });
+  }
+
   public simulateInsertError(): void {
     vitest.spyOn(CacheStoreSpy.prototype, "insert").mockImplementationOnce(() => {
       this.messages.push(CacheStoreSpy.Messages.INSERT);
