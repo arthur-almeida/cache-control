@@ -1,4 +1,3 @@
-import { time } from "console";
 import { mockPurchases } from "../../helpers/mocks/index.ts";
 import { CacheStoreSpy } from "../../helpers/spies/index.ts";
 import { LocalPurchasesManager } from "./local-purchases-manager.ts";
