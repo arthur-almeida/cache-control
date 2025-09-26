@@ -1,5 +1,6 @@
 import { mockPurchases } from "../../helpers/mocks/index.ts";
 import { CacheStoreSpy } from "../../helpers/spies/index.ts";
+import { getCacheExpirationDate } from "../../helpers/utils/get-cache-expiration-date.ts";
 import { LocalPurchasesManager } from "./local-purchases-manager.ts";
 
 describe("LocalPurchasesManager", () => {
@@ -59,10 +60,9 @@ describe("LocalPurchasesManager", () => {
       expect(purchases).toEqual([]);
     });
 
-    it("should return a list of purchases if cache is less than 3 days old", async () => {
+    it("should return a list of purchases if cache is valid", async () => {
       const currentDate = new Date();
-      const timestamp = new Date(currentDate);
-      timestamp.setDate(timestamp.getDate() - 3);
+      const timestamp = getCacheExpirationDate(currentDate);
       timestamp.setSeconds(timestamp.getSeconds() + 1);
       const { cacheStore, sut } = makeSut(timestamp);
       cacheStore.fetchResult = {
@@ -75,10 +75,9 @@ describe("LocalPurchasesManager", () => {
       expect(purchases).toEqual(cacheStore.fetchResult.value);
     });
 
-    it("should return an empty list if cache is more than 3 days old", async () => {
+    it("should return an empty list if cache is expired", async () => {
       const currentDate = new Date();
-      const timestamp = new Date(currentDate);
-      timestamp.setDate(timestamp.getDate() - 3);
+      const timestamp = getCacheExpirationDate(currentDate);
       timestamp.setSeconds(timestamp.getSeconds() - 1);
       const { cacheStore, sut } = makeSut(currentDate);
       cacheStore.fetchResult = {
@@ -92,10 +91,9 @@ describe("LocalPurchasesManager", () => {
       expect(purchases).toEqual([]);
     });
 
-    it("should return an empty list if cache is 3 days old", async () => {
+    it("should return an empty list if cache is on expiration date", async () => {
       const currentDate = new Date();
-      const timestamp = new Date(currentDate);
-      timestamp.setDate(timestamp.getDate() - 3);
+      const timestamp = getCacheExpirationDate(currentDate);
       const { cacheStore, sut } = makeSut(currentDate);
       cacheStore.fetchResult = {
         timestamp,
